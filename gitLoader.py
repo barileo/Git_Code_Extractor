@@ -3,7 +3,7 @@ import shutil
 
 from git import Repo
 from config import VALID_EXTENSIONS, IGNORE_FOLDERS
-from langchain_text_splitters import RecursiveCharacterTextSplitter
+from langchain_text_splitters import Language, RecursiveCharacterTextSplitter
 
 GIT_URL = os.getenv("GIT_URL")
 GIT_FOLDER = os.getenv("GIT_FOLDER")
@@ -48,7 +48,21 @@ def load_git_files(repo):
 
 
 def chunk_file(file_path, file_content):
-    splitter = RecursiveCharacterTextSplitter(chunk_size=4000, chunk_overlap=300)
+    # Replaced made the splitter aware of JAVA Language
+    # What Language.JAVA does differently — it splits in this priority order:
+    # 1.First tries to split on class boundaries
+    # 2.Then on method boundaries
+    # 3.Then on code blocks {}
+    # 4.Then on lines
+    # 5.Last resort — characters
+
+    # splitter = RecursiveCharacterTextSplitter(chunk_size=4000, chunk_overlap=300)
+    splitter = RecursiveCharacterTextSplitter.from_language(
+        language=Language.JAVA,
+        chunk_size=4000,
+        chunk_overlap=100
+    )
+
 
     chunks = splitter.split_text(file_content)
 
